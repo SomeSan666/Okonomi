@@ -31,6 +31,10 @@
             android:name=".ui.PageEditorActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.ComparisonActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
