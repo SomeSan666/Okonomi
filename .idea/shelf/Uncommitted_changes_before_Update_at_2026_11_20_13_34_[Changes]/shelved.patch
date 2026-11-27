@@ -1,0 +1,112 @@
+Index: app/src/main/java/com/example/okonomi/adapter/BinderAdapter.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.okonomi.adapter;\r\n\r\nimport android.view.ViewGroup;\r\nimport android.view.View;\r\n\r\nimport androidx.annotation.NonNull;\r\n\r\nimport android.view.LayoutInflater;\r\n\r\nimport androidx.recyclerview.widget.RecyclerView;\r\n\r\nimport com.example.okonomi.R;\r\n\r\nimport android.widget.ImageView;\r\nimport android.widget.TextView;\r\n\r\nimport java.util.ArrayList;\r\n\r\npublic class BinderAdapter extends RecyclerView.Adapter<BinderAdapter.ViewHolder> {\r\n    /*\r\n    private String[] titles = {\r\n            \"日記\",\r\n            \"レシピ\",\r\n            \"旅行\",\r\n            \"授業ノート\"\r\n    };*/\r\n    private ArrayList<String> titles =\r\n            new ArrayList<>();\r\n\r\n    public BinderAdapter() {\r\n\r\n        titles.add(\"日記\");\r\n        titles.add(\"レシピ\");\r\n        titles.add(\"旅行\");\r\n        titles.add(\"授業ノート\");\r\n\r\n    }\r\n\r\n    public void addTitle(String title) {\r\n\r\n        titles.add(title);\r\n\r\n        notifyDataSetChanged();\r\n\r\n    }\r\n\r\n    public static class ViewHolder\r\n            extends RecyclerView.ViewHolder {\r\n        ImageView imgCover;\r\n        TextView txtTitle;\r\n\r\n        public ViewHolder(@NonNull View itemView) {\r\n            super(itemView);\r\n            imgCover =\r\n                    itemView.findViewById(R.id.imgCover);\r\n\r\n            txtTitle =\r\n                    itemView.findViewById(R.id.txtTitle);\r\n        }\r\n    }\r\n\r\n    @NonNull\r\n    @Override\r\n    public ViewHolder onCreateViewHolder(\r\n            @NonNull ViewGroup parent,\r\n            int viewType) {\r\n        View view = LayoutInflater.from(parent.getContext())\r\n                .inflate(R.layout.item_binder, parent, false);\r\n\r\n        return new ViewHolder(view);\r\n    }\r\n\r\n    @Override\r\n    public void onBindViewHolder(\r\n            @NonNull ViewHolder holder,\r\n            int position) {\r\n        holder.txtTitle.setText(\r\n                titles.get(position)\r\n        );\r\n    }\r\n\r\n    @Override\r\n    public int getItemCount() {\r\n        return titles.size();\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/example/okonomi/adapter/BinderAdapter.java b/app/src/main/java/com/example/okonomi/adapter/BinderAdapter.java
+--- a/app/src/main/java/com/example/okonomi/adapter/BinderAdapter.java	(revision 1dbfa0334334b9315f2cadb71ccb1903895f803c)
++++ b/app/src/main/java/com/example/okonomi/adapter/BinderAdapter.java	(date 1794540737141)
+@@ -2,85 +2,56 @@
+ 
+ import android.view.ViewGroup;
+ import android.view.View;
+-
+ import androidx.annotation.NonNull;
+-
+ import android.view.LayoutInflater;
+-
+ import androidx.recyclerview.widget.RecyclerView;
+-
+ import com.example.okonomi.R;
+-
+ import android.widget.ImageView;
+ import android.widget.TextView;
++import com.example.okonomi.BinderDataProto.Binder;
+ 
+ import java.util.ArrayList;
++import java.util.List;
+ 
+ public class BinderAdapter extends RecyclerView.Adapter<BinderAdapter.ViewHolder> {
+-    /*
+-    private String[] titles = {
+-            "日記",
+-            "レシピ",
+-            "旅行",
+-            "授業ノート"
+-    };*/
+-    private ArrayList<String> titles =
+-            new ArrayList<>();
++
++    private List<Binder> binders = new ArrayList<>();
+ 
+     public BinderAdapter() {
+-
+-        titles.add("日記");
+-        titles.add("レシピ");
+-        titles.add("旅行");
+-        titles.add("授業ノート");
+-
+     }
+ 
+-    public void addTitle(String title) {
+-
+-        titles.add(title);
+-
++    public void setBinders(List<Binder> newBinders) {
++        this.binders = newBinders;
+         notifyDataSetChanged();
+-
+     }
+ 
+-    public static class ViewHolder
+-            extends RecyclerView.ViewHolder {
++    public static class ViewHolder extends RecyclerView.ViewHolder {
+         ImageView imgCover;
+         TextView txtTitle;
+ 
+         public ViewHolder(@NonNull View itemView) {
+             super(itemView);
+-            imgCover =
+-                    itemView.findViewById(R.id.imgCover);
+-
+-            txtTitle =
+-                    itemView.findViewById(R.id.txtTitle);
++            imgCover = itemView.findViewById(R.id.imgCover);
++            txtTitle = itemView.findViewById(R.id.txtTitle);
+         }
+     }
+ 
+     @NonNull
+     @Override
+-    public ViewHolder onCreateViewHolder(
+-            @NonNull ViewGroup parent,
+-            int viewType) {
++    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+         View view = LayoutInflater.from(parent.getContext())
+                 .inflate(R.layout.item_binder, parent, false);
+-
+         return new ViewHolder(view);
+     }
+ 
+     @Override
+-    public void onBindViewHolder(
+-            @NonNull ViewHolder holder,
+-            int position) {
+-        holder.txtTitle.setText(
+-                titles.get(position)
+-        );
++    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
++        Binder binder = binders.get(position);
++        holder.txtTitle.setText(binder.getTitle());
+     }
+ 
+     @Override
+     public int getItemCount() {
+-        return titles.size();
++        return binders.size();
+     }
+-}
++}
+\ No newline at end of file

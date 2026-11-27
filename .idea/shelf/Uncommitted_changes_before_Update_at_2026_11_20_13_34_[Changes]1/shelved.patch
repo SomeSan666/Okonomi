@@ -1,0 +1,84 @@
+Index: app/src/main/java/com/example/okonomi/BinderRepository.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.okonomi;\r\n\r\nimport com.example.okonomi.BinderDataProto.Binder;\r\nimport java.util.ArrayList;\r\nimport java.util.List;\r\nimport android.content.Context;\r\n\r\nimport androidx.room.Room;\r\n\r\nimport java.util.List;\r\nimport java.util.concurrent.ExecutorService;\r\nimport java.util.concurrent.Executors;\r\npublic class BinderRepository {\r\n    /*\r\n    public List<Binder> getDummyBinders(){\r\n        List<Binder> list = new ArrayList<>();\r\n\r\n        Binder dummy1 = Binder.newBuilder()\r\n                .setId(\"binder_01\")\r\n                .setTitle(\"ねこちゃん\")\r\n                .build();\r\n\r\n        Binder dummy2 = Binder.newBuilder()\r\n                .setId(\"binder_02\")\r\n                .setTitle(\"カードゲーム\")\r\n                .build();\r\n\r\n        list.add(dummy1);\r\n        list.add(dummy2);\r\n        return list;\r\n    }\r\n    public Binder getBinderById(String id){\r\n        return Binder.newBuilder()\r\n                .setId(id)\r\n                .setTitle(\"選択したバインダー：\" + id)\r\n                .build();\r\n    }\r\n\r\n     */\r\n    // データベースを保持\r\n    private static AppDatabase database;\r\n\r\n    // データベース処理用のスレッド\r\n    private final ExecutorService executor =\r\n            Executors.newSingleThreadExecutor();\r\n\r\n    // コンストラクタ\r\n    public BinderRepository(Context context) {\r\n\r\n        if (database == null) {\r\n            synchronized (BinderRepository.class) {\r\n                if (database == null) {\r\n                    database = Room.databaseBuilder(\r\n                            context.getApplicationContext(),\r\n                            AppDatabase.class,\r\n                            \"binder_database\"\r\n                    ).build();\r\n                }\r\n            }\r\n        }\r\n    }\r\n\r\n    // バインダーを新規登録\r\n    public void insertBinder(BinderEntity binder) {\r\n        executor.execute(() -> {\r\n            database.binderDao().insert(binder);\r\n        });\r\n    }\r\n\r\n    // バインダーの情報を更新\r\n    public void updateBinder(BinderEntity binder) {\r\n        executor.execute(() -> {\r\n            database.binderDao().update(binder);\r\n        });\r\n    }\r\n\r\n    // バインダーを削除\r\n    public void deleteBinder(BinderEntity binder) {\r\n        executor.execute(() -> {\r\n            database.binderDao().delete(binder);\r\n        });\r\n    }\r\n\r\n    // バインダー一覧を取得\r\n    public void getAllBinders(OnBindersLoadedListener listener) {\r\n        executor.execute(() -> {\r\n            List<BinderEntity> binders =\r\n                    database.binderDao().getAll();\r\n\r\n            listener.onLoaded(binders);\r\n        });\r\n    }\r\n\r\n    // 読み込み完了時に呼び出す処理\r\n    public interface OnBindersLoadedListener {\r\n        void onLoaded(List<BinderEntity> binders);\r\n    }\r\n\r\n    // IDを指定してバインダーを取得\r\n    public void getBinderById(\r\n            String binderId,\r\n            OnBinderLoadedListener listener) {\r\n\r\n        executor.execute(() -> {\r\n\r\n            // Roomからバインダーを取得\r\n            BinderEntity entity =\r\n                    database.binderDao().getById(binderId);\r\n\r\n            // 見つからなかった場合\r\n            if (entity == null) {\r\n                listener.onLoaded(null);\r\n                return;\r\n            }\r\n\r\n            // BinderEntityからProtoのBinderに変換\r\n            Binder binder = Binder.newBuilder()\r\n                    .setId(entity.id)\r\n                    .setTitle(entity.title)\r\n                    .build();\r\n\r\n            // 取得したデータを呼び出し元に渡す\r\n            listener.onLoaded(binder);\r\n        });\r\n    }\r\n\r\n    // バインダー取得完了時に呼び出す処理\r\n    public interface OnBinderLoadedListener {\r\n        void onLoaded(Binder binder);\r\n    }\r\n\r\n\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/example/okonomi/BinderRepository.java b/app/src/main/java/com/example/okonomi/BinderRepository.java
+--- a/app/src/main/java/com/example/okonomi/BinderRepository.java	(revision 1dbfa0334334b9315f2cadb71ccb1903895f803c)
++++ b/app/src/main/java/com/example/okonomi/BinderRepository.java	(date 1794541040963)
+@@ -11,7 +11,7 @@
+ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.Executors;
+ public class BinderRepository {
+-    /*
++
+     public List<Binder> getDummyBinders(){
+         List<Binder> list = new ArrayList<>();
+ 
+@@ -36,7 +36,7 @@
+                 .build();
+     }
+ 
+-     */
++
+     // データベースを保持
+     private static AppDatabase database;
+ 
+Index: app/src/main/java/com/example/okonomi/BookshelfViewModel.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.okonomi;\r\n\r\nimport android.app.Application;\r\n\r\nimport androidx.lifecycle.AndroidViewModel;\r\nimport androidx.lifecycle.LiveData;\r\nimport androidx.lifecycle.MutableLiveData;\r\nimport androidx.lifecycle.ViewModel;\r\nimport com.example.okonomi.BinderDataProto.Binder;\r\n\r\nimport java.util.List;\r\n\r\npublic class BookshelfViewModel extends AndroidViewModel {\r\n    private final MutableLiveData<List<Binder>> bindersLiveData = new MutableLiveData<>();\r\n    //private final BinderRepository repository = new BinderRepository();\r\n    private final BinderRepository repository;\r\n    public BookshelfViewModel(Application application) {\r\n        super(application);\r\n        repository = new BinderRepository(application);\r\n        loadBinders();\r\n    }\r\n\r\n    private void loadBinders() {\r\n        //bindersLiveData.setValue(repository.getDummyBinders());\r\n    }\r\n\r\n    public LiveData<List<Binder>> getBinders() {\r\n        return bindersLiveData;\r\n    }\r\n    public void addBinder(String title) {\r\n        java.util.List<Binder> currentList = bindersLiveData.getValue();\r\n        if (currentList == null) {\r\n            currentList = new java.util.ArrayList<>();\r\n        } else {\r\n            currentList = new java.util.ArrayList<>(currentList);\r\n        }\r\n\r\n        Binder newBinder = Binder.newBuilder()\r\n                .setId(\"binder_\" + System.currentTimeMillis())\r\n                .setTitle(title)\r\n                .build();\r\n\r\n        currentList.add(newBinder);\r\n        bindersLiveData.setValue(currentList);\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/example/okonomi/BookshelfViewModel.java b/app/src/main/java/com/example/okonomi/BookshelfViewModel.java
+--- a/app/src/main/java/com/example/okonomi/BookshelfViewModel.java	(revision 1dbfa0334334b9315f2cadb71ccb1903895f803c)
++++ b/app/src/main/java/com/example/okonomi/BookshelfViewModel.java	(date 1794543844585)
+@@ -21,7 +21,7 @@
+     }
+ 
+     private void loadBinders() {
+-        //bindersLiveData.setValue(repository.getDummyBinders());
++        bindersLiveData.setValue(repository.getDummyBinders());
+     }
+ 
+     public LiveData<List<Binder>> getBinders() {
+Index: app/build.gradle.kts
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>plugins {\r\n    id(\"com.google.protobuf\") version \"0.10.1\"\r\n    alias(libs.plugins.android.application)\r\n}\r\n\r\nandroid {\r\n    namespace = \"com.example.okonomi\"\r\n    compileSdk {\r\n        version = release(36)\r\n    }\r\n\r\n    defaultConfig {\r\n        applicationId = \"com.example.okonomi\"\r\n        minSdk = 24\r\n        targetSdk = 36\r\n        versionCode = 1\r\n        versionName = \"1.0\"\r\n\r\n        testInstrumentationRunner = \"androidx.test.runner.AndroidJUnitRunner\"\r\n    }\r\n\r\n    buildTypes {\r\n        release {\r\n            optimization {\r\n                enable = false\r\n            }\r\n        }\r\n    }\r\n    compileOptions {\r\n        sourceCompatibility = JavaVersion.VERSION_11\r\n        targetCompatibility = JavaVersion.VERSION_11\r\n    }\r\n    buildFeatures {\r\n        viewBinding = true\r\n    }\r\n}\r\n\r\ndependencies {\r\n    implementation(libs.activity.ktx)\r\n    implementation(libs.appcompat)\r\n    implementation(libs.constraintlayout)\r\n    implementation(libs.material)\r\n    implementation(libs.navigation.fragment)\r\n    implementation(libs.navigation.ui)\r\n    testImplementation(libs.junit)\r\n    androidTestImplementation(libs.espresso.core)\r\n    androidTestImplementation(libs.ext.junit)\r\n    implementation(\"com.google.protobuf:protobuf-javalite:3.21.12\")\r\n    implementation(\"androidx.room:room-runtime:2.7.2\")\r\n    annotationProcessor(\"androidx.room:room-compiler:2.7.2\")\r\n}\r\nprotobuf {\r\n    protoc {\r\n        artifact = \"com.google.protobuf:protoc:3.21.12\"\r\n    }\r\n    generateProtoTasks {\r\n        all().forEach { task ->\r\n            task.builtins {\r\n                create(\"java\") {\r\n                    option(\"lite\")\r\n                }\r\n            }\r\n        }\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+--- a/app/build.gradle.kts	(revision 1dbfa0334334b9315f2cadb71ccb1903895f803c)
++++ b/app/build.gradle.kts	(date 1794539990773)
+@@ -48,6 +48,8 @@
+     implementation("com.google.protobuf:protobuf-javalite:3.21.12")
+     implementation("androidx.room:room-runtime:2.7.2")
+     annotationProcessor("androidx.room:room-compiler:2.7.2")
++    implementation("androidx.room:room-runtime:2.6.1")
++    annotationProcessor("androidx.room:room-compiler:2.6.1")
+ }
+ protobuf {
+     protoc {
+Index: .idea/misc.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><project version=\"4\">\r\n  <component name=\"ExternalStorageConfigurationManager\" enabled=\"true\" />\r\n  <component name=\"ProjectRootManager\" version=\"2\">\r\n    <output url=\"file://$PROJECT_DIR$/build/classes\" />\r\n  </component>\r\n  <component name=\"ProjectType\">\r\n    <option name=\"id\" value=\"Android\" />\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/misc.xml b/.idea/misc.xml
+--- a/.idea/misc.xml	(revision 1dbfa0334334b9315f2cadb71ccb1903895f803c)
++++ b/.idea/misc.xml	(date 1795149055300)
+@@ -1,6 +1,6 @@
+ <project version="4">
+   <component name="ExternalStorageConfigurationManager" enabled="true" />
+-  <component name="ProjectRootManager" version="2">
++  <component name="ProjectRootManager" version="2" languageLevel="JDK_25" project-jdk-name="liberica-25" project-jdk-type="JavaSDK">
+     <output url="file://$PROJECT_DIR$/build/classes" />
+   </component>
+   <component name="ProjectType">
