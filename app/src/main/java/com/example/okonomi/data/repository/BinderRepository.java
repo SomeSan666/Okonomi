@@ -158,6 +158,26 @@ public class BinderRepository {
         });
     }
 
+    // ページIDを指定して削除する
+    public void deletePageById(String pageId, Runnable onComplete) {
+
+        executor.execute(() -> {
+
+            // IDから削除対象のページを取得
+            PageEntity page = database.pageDao().getById(pageId);
+
+            // ページが存在する場合だけ削除
+            if (page != null) {
+                database.pageDao().delete(page);
+            }
+
+            // 削除完了
+            onComplete.run();
+        });
+    }
+
+
+
     // 指定したバインダーのページを取得する
     public void getPagesByBinderId(
             String binderId,

@@ -19,7 +19,8 @@ import android.view.MotionEvent;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-
+import android.widget.PopupMenu;
+import com.example.okonomi.util.DeleteDialogHelper;
 import java.util.ArrayList;
 
 public class BinderActivity extends AppCompatActivity {
@@ -43,13 +44,77 @@ public class BinderActivity extends AppCompatActivity {
         repository = new BinderRepository(this);
 
         binderId = getIntent().getStringExtra("binder_id");
-        loadPages();
+
         Button btnAddPage =
                 findViewById(R.id.btnAddPage);
         txtPageContent =
                 findViewById(R.id.txtPageContent);
 
         txtPageNumber = findViewById(R.id.txtPageNumber);
+
+        Button btnPageMenu = findViewById(R.id.btnPageMenu);
+
+        btnPageMenu.setOnClickListener(v -> {
+
+            PopupMenu popup = new PopupMenu(BinderActivity.this, btnPageMenu);
+
+            popup.getMenu().add("編集");
+            popup.getMenu().add("ページ削除");
+
+            popup.setOnMenuItemClickListener(item -> {
+
+                if (item.getTitle().equals("編集")) {
+
+                    // 編集処理は次に実装するよ
+
+                } else if (item.getTitle().equals("ページ削除")) {
+
+                    // 削除処理は次に実装するよ
+                    // 現在表示しているページを取得
+                    PageData page = pages.get(currentPageIndex);
+
+                    // 削除確認ダイアログ
+                    DeleteDialogHelper.show(
+                            BinderActivity.this,
+                            "ページ削除",
+                            "このページを削除しますか？",
+
+                            () -> {
+
+                                // Roomからページを削除
+                                repository.deletePageById(page.id, () -> {
+
+                                    runOnUiThread(() -> {
+
+                                        // 画面のリストからも削除
+                                        pages.remove(currentPageIndex);
+
+                                        // 現在のページ番号を調整
+                                        if (currentPageIndex >= pages.size()) {
+                                            currentPageIndex = pages.size() - 1;
+                                        }
+
+                                        // 削除後のページを表示
+                                        showCurrentPage();
+
+                                    });
+
+                                });
+
+                            }
+                    );
+
+                }
+
+                return true;
+            });
+
+            popup.show();
+        });
+
+
+
+
 
         pageLauncher =
                 registerForActivityResult(
@@ -99,7 +164,7 @@ public class BinderActivity extends AppCompatActivity {
 
                                             runOnUiThread(() -> {
 
-                                                pages.add(new PageData(title, content));
+                                                pages.add(new PageData(pageId,title, content));
 
                                                 currentPageIndex = pages.size() - 1;
 
@@ -116,6 +181,8 @@ public class BinderActivity extends AppCompatActivity {
                             }
                         }
                 );
+        loadPages();
+
         btnAddPage.setOnClickListener(v -> {
 
             Intent intent =
@@ -172,6 +239,8 @@ public class BinderActivity extends AppCompatActivity {
         txtPageContent.setOnTouchListener((v, event) ->
                 gestureDetector.onTouchEvent(event)
         );
+
+
     }
 
     // 現在のページを表示する
@@ -179,6 +248,7 @@ public class BinderActivity extends AppCompatActivity {
 
         if (pages.isEmpty()) {
             txtPageContent.setText("ページがありません");
+            txtPageNumber.setText("Page 0");
             return;
         }
 
@@ -213,11 +283,13 @@ public class BinderActivity extends AppCompatActivity {
 
     // ページのデータをまとめるクラス
     private static class PageData {
+        String id;
 
         String title;
         String content;
 
-        PageData(String title, String content) {
+        PageData(String id,String title, String content) {
+            this.id = id;
             this.title = title;
             this.content = content;
         }
@@ -240,6 +312,7 @@ public class BinderActivity extends AppCompatActivity {
                 for (PageEntity page : loadedPages) {
 
                     pages.add(new PageData(
+                            page.id,
                             page.title,
                             page.content
                     ));

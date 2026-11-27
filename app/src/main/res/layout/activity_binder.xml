@@ -6,7 +6,15 @@
     android:orientation="vertical"
     android:padding="32dp">
 
-
+    <Button
+        android:id="@+id/btnPageMenu"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:text="⋮"
+        android:textSize="22sp"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:padding="0dp" />
 
     <TextView
         android:id="@+id/txtPageNumber"
