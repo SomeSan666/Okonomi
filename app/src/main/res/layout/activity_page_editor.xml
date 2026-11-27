@@ -13,6 +13,14 @@
         android:layout_height="wrap_content"
         android:hint="ページタイトル"/>
 
+    <ImageView
+        android:id="@+id/imagePreview"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="選択した画像"
+        android:visibility="gone" />
+
     <EditText
         android:id="@+id/editContent"
         android:layout_width="match_parent"
@@ -22,16 +30,23 @@
         android:hint="本文入力"
         android:layout_marginTop="12dp"/>
 
+
+
     <Button
         android:id="@+id/btnImage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="画像追加"/>
 
+
+
     <Button
         android:id="@+id/btnSave"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="保存"/>
+
+
+
 
 </LinearLayout>

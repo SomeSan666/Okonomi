@@ -22,6 +22,9 @@ import android.widget.TextView;
 import android.widget.PopupMenu;
 import com.example.okonomi.util.DeleteDialogHelper;
 import java.util.ArrayList;
+import android.net.Uri;
+import android.widget.ImageView;
+import android.view.View;
 
 public class BinderActivity extends AppCompatActivity {
     private ActivityResultLauncher<Intent> pageLauncher;
@@ -37,6 +40,8 @@ public class BinderActivity extends AppCompatActivity {
     private BinderRepository repository;
     private String binderId;
 
+    private ImageView imgPage;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -51,6 +56,8 @@ public class BinderActivity extends AppCompatActivity {
                 findViewById(R.id.txtPageContent);
 
         txtPageNumber = findViewById(R.id.txtPageNumber);
+
+        imgPage = findViewById(R.id.imgPage);
 
         Button btnPageMenu = findViewById(R.id.btnPageMenu);
 
@@ -136,6 +143,13 @@ public class BinderActivity extends AppCompatActivity {
                                             data.getStringExtra(
                                                     "page_content"
                                             );
+
+                                    String receivedImagePath = data.getStringExtra("page_image");
+
+                                    final String imagePath =
+                                            receivedImagePath != null ? receivedImagePath : "";
+
+
                                     // 新しいページをリストに追加
                                     /*pages.add(new PageData(title, content));
 
@@ -156,7 +170,7 @@ public class BinderActivity extends AppCompatActivity {
                                                 0,
                                                 title,
                                                 content,
-                                                "",
+                                                imagePath,
                                                 order
                                         );
 
@@ -164,7 +178,7 @@ public class BinderActivity extends AppCompatActivity {
 
                                             runOnUiThread(() -> {
 
-                                                pages.add(new PageData(pageId,title, content));
+                                                pages.add(new PageData(pageId,title, content,imagePath));
 
                                                 currentPageIndex = pages.size() - 1;
 
@@ -261,6 +275,21 @@ public class BinderActivity extends AppCompatActivity {
         txtPageNumber.setText(
                 "Page" + (currentPageIndex + 1)
         );
+
+
+        // 画像がある場合
+        if (page.imagePath != null &&
+                !page.imagePath.isEmpty()) {
+
+            imgPage.setImageURI(
+                    Uri.parse(page.imagePath)
+            );
+
+            imgPage.setVisibility(View.VISIBLE);
+
+        } else {
+            imgPage.setVisibility(View.GONE);
+        }
     }
 
     // 次のページへ
@@ -287,11 +316,19 @@ public class BinderActivity extends AppCompatActivity {
 
         String title;
         String content;
+        String imagePath;
 
-        PageData(String id,String title, String content) {
+
+        PageData(
+                String id,
+                String title,
+                String content,
+                String imagePath
+        ) {
             this.id = id;
             this.title = title;
             this.content = content;
+            this.imagePath = imagePath;
         }
 
     }
@@ -314,7 +351,8 @@ public class BinderActivity extends AppCompatActivity {
                     pages.add(new PageData(
                             page.id,
                             page.title,
-                            page.content
+                            page.content,
+                            page.imagePaths
                     ));
 
                 }

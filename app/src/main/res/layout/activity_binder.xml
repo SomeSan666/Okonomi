@@ -24,6 +24,13 @@
         android:textSize="22sp"
         android:layout_marginBottom="16dp"
         />
+
+    <ImageView
+        android:id="@+id/imgPage"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
     <TextView
         android:id="@+id/txtPageContent"
         android:layout_width="match_parent"
