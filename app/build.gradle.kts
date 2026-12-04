@@ -1,6 +1,7 @@
 plugins {
     id("com.google.protobuf") version "0.10.1"
     alias(libs.plugins.android.application)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -50,6 +51,11 @@ dependencies {
     annotationProcessor("androidx.room:room-compiler:2.7.2")
     implementation("androidx.room:room-runtime:2.6.1")
     annotationProcessor("androidx.room:room-compiler:2.6.1")
+    // Firebaseのバージョン管理
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+
+// Firebase Authentication
+    implementation("com.google.firebase:firebase-auth")
 }
 protobuf {
     protoc {

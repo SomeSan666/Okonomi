@@ -16,6 +16,24 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"/>
 
+    <!-- 自分のユーザーID -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="自分のユーザーID"
+        android:textSize="14sp"/>
+    <TextView
+        android:id="@+id/txtUserId"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ユーザーIDを取得中..."
+        android:textSize="13sp"
+        android:padding="8dp"
+        android:background="#EEEEEE"
+        android:clickable="true"
+        android:focusable="true"
+        android:layout_marginBottom="16dp"/>
+
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"

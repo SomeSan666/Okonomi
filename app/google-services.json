@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "718346132329",
+    "project_id": "okonomi-9ab58",
+    "storage_bucket": "okonomi-9ab58.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:718346132329:android:37c96158ef4086746fbbf8",
+        "android_client_info": {
+          "package_name": "com.example.okonomi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSMYh1siIm4FQugij2HqIXLIHG2wiBjgY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

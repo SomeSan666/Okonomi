@@ -1,5 +1,6 @@
 package com.example.okonomi.ui;
 import com.example.okonomi.data.entity.BinderEntity;
+import com.example.okonomi.data.remote.FirebaseAuthManager;
 import com.example.okonomi.data.repository.BinderRepository;
 import com.example.okonomi.R;
 import com.example.okonomi.adapter.BinderAdapter;
@@ -9,6 +10,9 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import android.widget.Button;
 import android.content.Intent;
+import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.activity.result.ActivityResultLauncher;
@@ -23,6 +27,39 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        // FirebaseのユーザーID管理
+        FirebaseAuthManager authManager = new FirebaseAuthManager();
+
+        // UID表示用TextView
+        TextView txtUserId = findViewById(R.id.txtUserId);
+
+        // FirebaseからユーザーIDを取得
+        authManager.getOrCreateUserId(new FirebaseAuthManager.OnUserIdReadyListener() {
+
+            @Override
+            public void onSuccess(String userId) {
+                runOnUiThread(() -> {
+                    txtUserId.setText(userId);
+                });
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                runOnUiThread(() -> {
+                    txtUserId.setText("ユーザーIDを取得できませんでした");
+
+                    Toast.makeText(
+                            MainActivity.this,
+                            "Firebase認証エラー: " + e.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
+            }
+        });
+
+
+
         repository = new BinderRepository(this);
         RecyclerView recyclerView =
                 findViewById(R.id.recyclerView);
