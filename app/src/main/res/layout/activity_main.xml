@@ -41,12 +41,33 @@
         android:layout_height="0dp"
         android:layout_weight="1"/>
 
-    <Button
-        android:id="@+id/btnAdd"
-        android:layout_width="wrap_content"
+
+    <!-- ボタンを横並びにする -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="+"
-        android:layout_marginTop="12dp"/>
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="12dp">
+
+        <!-- バインダー追加 -->
+        <Button
+            android:id="@+id/btnAdd"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="+"/>
+
+        <!-- 共有画面へ -->
+        <Button
+            android:id="@+id/btnShare"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="共有"
+            android:layout_marginStart="8dp"/>
+
+    </LinearLayout>
 
     <EditText
         android:id="@+id/editSearch"
