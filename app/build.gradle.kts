@@ -49,13 +49,16 @@ dependencies {
     implementation("com.google.protobuf:protobuf-javalite:3.21.12")
     implementation("androidx.room:room-runtime:2.7.2")
     annotationProcessor("androidx.room:room-compiler:2.7.2")
+    /*上記2行と重複しているため
     implementation("androidx.room:room-runtime:2.6.1")
     annotationProcessor("androidx.room:room-compiler:2.6.1")
+     */
     // Firebaseのバージョン管理
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
-
-// Firebase Authentication
+    // Firebase Authentication
     implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-storage")
 }
 protobuf {
     protoc {

@@ -23,24 +23,27 @@ public class MainActivity extends AppCompatActivity {
     private BinderAdapter adapter;
     private ActivityResultLauncher<Intent> editorLauncher;
     private BinderRepository repository;
+    private String currentUserId;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
+        //先にrepositoryを初期化する（認証成功コールバック内で使うため）
+        repository = new BinderRepository(this);
         // FirebaseのユーザーID管理
         FirebaseAuthManager authManager = new FirebaseAuthManager();
-
         // UID表示用TextView
         TextView txtUserId = findViewById(R.id.txtUserId);
-
         // FirebaseからユーザーIDを取得
         authManager.getOrCreateUserId(new FirebaseAuthManager.OnUserIdReadyListener() {
-
             @Override
             public void onSuccess(String userId) {
+                //取得したIdを保持
+                currentUserId = userId;
                 runOnUiThread(() -> {
                     txtUserId.setText(userId);
+                    //自分あての共有藩士を開始
+                    startShareListening();
                 });
             }
 
@@ -60,9 +63,7 @@ public class MainActivity extends AppCompatActivity {
 
 
 
-        repository = new BinderRepository(this);
-        RecyclerView recyclerView =
-                findViewById(R.id.recyclerView);
+        RecyclerView recyclerView = findViewById(R.id.recyclerView);
 
         recyclerView.setLayoutManager(
                 new GridLayoutManager(this, 2)
@@ -182,7 +183,34 @@ public class MainActivity extends AppCompatActivity {
 
         });
     }
-
-
-
+    // 自分宛ての共有バインダーをリアルタイム監視
+    private void startShareListening() {
+        if (currentUserId == null || currentUserId.isEmpty()) {
+            return;
+        }
+        repository.startListeningIncomingShares(currentUserId, () -> {
+            runOnUiThread(() -> {
+                Toast.makeText(
+                        MainActivity.this,
+                        "新しいバインダーを受信しました",
+                        Toast.LENGTH_SHORT
+                ).show();
+                loadBinders(); // 既存の再読み込みメソッドで一覧を更新
+            });
+        });
     }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // 他画面からホームに戻ってきたときに監視を再開
+        startShareListening();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // バックグラウンド時や画面遷移時に監視を停止
+        repository.stopListeningIncomingShares();
+    }
+}

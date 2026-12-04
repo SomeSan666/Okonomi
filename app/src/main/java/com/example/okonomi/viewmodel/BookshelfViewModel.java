@@ -44,4 +44,16 @@ public class BookshelfViewModel extends AndroidViewModel {
         currentList.add(newBinder);
         bindersLiveData.setValue(currentList);
     }
+    public void startShareSync(String myUserId, Runnable onImported) {
+        repository.startListeningIncomingShares(myUserId, onImported);
+    }
+
+    public void stopShareSync() {
+        repository.stopListeningIncomingShares();
+    }
+
+    @Override
+    protected void onCleared() {
+        stopShareSync();
+    }
 }

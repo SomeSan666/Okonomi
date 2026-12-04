@@ -4,15 +4,23 @@ import com.example.okonomi.BinderDataProto.Binder;
 import com.example.okonomi.data.AppDatabase;
 import com.example.okonomi.data.entity.BinderEntity;
 import com.example.okonomi.data.entity.PageEntity;
+import com.example.okonomi.data.remote.FirebaseDataSource;
+import com.example.okonomi.util.ShareSyncPrefs;
+import com.google.firebase.firestore.ListenerRegistration;
+
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import android.content.Context;
 
 import androidx.room.Room;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+
 public class BinderRepository {
 
     public List<Binder> getDummyBinders(){
@@ -47,14 +55,19 @@ public class BinderRepository {
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
 
+    private final Context appContext;
+    private final FirebaseDataSource firebaseDataSource = new FirebaseDataSource();
+    private ListenerRegistration shareListenerRegistration;
+
     // コンストラクタ
     public BinderRepository(Context context) {
+        this.appContext = context.getApplicationContext();
 
         if (database == null) {
             synchronized (BinderRepository.class) {
                 if (database == null) {
                     database = Room.databaseBuilder(
-                            context.getApplicationContext(),
+                            this.appContext,
                             AppDatabase.class,
                             "binder_database"
                     )
@@ -198,6 +211,158 @@ public class BinderRepository {
         void onLoaded(List<PageEntity> pages);
 
     }
+    // ==========================================
+    // 共有機能：1. ユーザー検索（ペアの画面から呼ぶ）
+    // ==========================================
+    public void searchUsers(
+            String keyword,
+            String myUserId,
+            FirebaseDataSource.OnUsersFetchedListener listener
+    ) {
+        firebaseDataSource.searchUsers(keyword, myUserId, listener);
+    }
 
+    // ==========================================
+    // 共有機能：2. 複数バインダー × 複数ユーザー送信
+    // ==========================================
+    public void shareBinders(
+            List<String> binderIds,
+            String senderId,
+            List<String> recipientIds,
+            FirebaseDataSource.OnCompleteListener listener
+    ) {
+        if (binderIds == null || binderIds.isEmpty() || recipientIds == null || recipientIds.isEmpty()) {
+            listener.onFailure(new IllegalArgumentException("バインダーまたは共有先が未選択です"));
+            return;
+        }
+
+        executor.execute(() -> {
+            final int total = binderIds.size();
+            final AtomicInteger completedCount = new AtomicInteger(0);
+            final AtomicBoolean hasFailed = new AtomicBoolean(false);
+
+            for (String binderId : binderIds) {
+                // 既存のDAOメソッドで取得
+                BinderEntity binderEntity = database.binderDao().getById(binderId);
+                List<PageEntity> pageEntities = database.pageDao().getPagesByBinderId(binderId);
+
+                if (binderEntity == null) {
+                    if (hasFailed.compareAndSet(false, true)) {
+                        listener.onFailure(new IllegalStateException("バインダーが見つかりません: " + binderId));
+                    }
+                    return;
+                }
+
+                // Roomデータ → Proto変換
+                Binder protoBinder = convertToProto(binderEntity, pageEntities);
+
+                // Firebase（Storage + Firestore）へ送信
+                firebaseDataSource.shareBinder(
+                        protoBinder,
+                        senderId,
+                        recipientIds,
+                        new FirebaseDataSource.OnCompleteListener() {
+                            @Override
+                            public void onSuccess() {
+                                if (!hasFailed.get() && completedCount.incrementAndGet() == total) {
+                                    listener.onSuccess();
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(Exception e) {
+                                if (hasFailed.compareAndSet(false, true)) {
+                                    listener.onFailure(e);
+                                }
+                            }
+                        }
+                );
+            }
+        });
+    }
+    // 共有機能：3. 自分宛てデータの自動受信（監視開始・停止）
+     public void startListeningIncomingShares(String myUserId, Runnable onImported) {
+        stopListeningIncomingShares();
+
+        shareListenerRegistration = firebaseDataSource.listenIncomingShares(
+                myUserId,
+                new FirebaseDataSource.OnIncomingShareListener() {
+                    @Override
+                    public void onNewShare(String shareId, String storagePath) {
+                        if (ShareSyncPrefs.isImported(appContext, shareId)) {
+                            return;
+                        }
+
+                        firebaseDataSource.downloadSharedBinder(
+                                storagePath,
+                                new FirebaseDataSource.OnBinderDownloadedListener() {
+                                    @Override
+                                    public void onSuccess(Binder protoBinder) {
+                                        executor.execute(() -> {
+                                            try {
+                                                saveReceivedProtoToRoom(protoBinder);
+                                                ShareSyncPrefs.markAsImported(appContext, shareId);
+                                                if (onImported != null) {
+                                                    onImported.run();
+                                                }
+                                            } catch (Exception e) {
+                                                android.util.Log.e("SHARE_DEBUG", "受信データのRoom保存に失敗", e);
+                                            }
+                                        });
+                                    }
+
+                                    @Override
+                                    public void onFailure(Exception e) {
+                                        android.util.Log.e("SHARE_DEBUG", "Storageダウンロード失敗", e);
+                                    }
+                                }
+                        );
+                    }
+
+                    @Override
+                    public void onFailure(Exception e) {
+                        android.util.Log.e("SHARE_DEBUG", "Firestore監視エラー", e);
+                    }
+                }
+        );
+    }
+
+    public void stopListeningIncomingShares() {
+        if (shareListenerRegistration != null) {
+            shareListenerRegistration.remove();
+            shareListenerRegistration = null;
+        }
+    }
+
+    // ==========================================
+    // 共有機能：4. Entity ⇔ Proto 変換（詳細フィールドは後続で差し込み）
+    // ==========================================
+    private Binder convertToProto(BinderEntity binderEntity, List<PageEntity> pageEntities) {
+        Binder.Builder builder = Binder.newBuilder()
+                .setId(binderEntity.id)
+                .setTitle(binderEntity.title);
+
+        // TODO: 表紙の色・画像・作成日時、および pageEntities（本文・画像ファイル→バイト配列）を builder に詰める
+        return builder.build();
+    }
+
+    private void saveReceivedProtoToRoom(Binder protoBinder) {
+        // コピー配布として独立させるため、新しいIDを発行して保存
+        String newBinderId = UUID.randomUUID().toString();
+        long now = System.currentTimeMillis();
+
+        BinderEntity newBinder = new BinderEntity(
+                newBinderId,
+                protoBinder.getTitle(),
+                now, // createdAt
+                now  // updatedAt
+        );
+
+        // Roomへの保存（これが抜けると一覧に追加されない）
+        database.binderDao().insert(newBinder);
+
+        // TODO: protoBinder内のページ一覧をループし、画像バイト配列を appContext.getFilesDir() に保存して
+        //       PageEntity（binderId = newBinderId）を database.pageDao().insert(page) で保存する
+    }
 
 }

@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.example.okonomi" />
+                  <option name="mobileSdkAppId" value="1:718346132329:android:37c96158ef4086746fbbf8" />
+                  <option name="projectId" value="okonomi-9ab58" />
+                  <option name="projectNumber" value="718346132329" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />
