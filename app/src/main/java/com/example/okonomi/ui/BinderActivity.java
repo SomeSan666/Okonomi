@@ -37,6 +37,8 @@ public class BinderActivity extends AppCompatActivity {
 
     private TextView txtPageNumber;
 
+    private TextView txtPageTitle;
+
     private BinderRepository repository;
     private String binderId;
 
@@ -54,6 +56,8 @@ public class BinderActivity extends AppCompatActivity {
                 findViewById(R.id.btnAddPage);
         txtPageContent =
                 findViewById(R.id.txtPageContent);
+
+        txtPageTitle = findViewById(R.id.txtPageTitle);
 
         txtPageNumber = findViewById(R.id.txtPageNumber);
 
@@ -268,9 +272,11 @@ public class BinderActivity extends AppCompatActivity {
 
         PageData page = pages.get(currentPageIndex);
 
-        txtPageContent.setText(
-                page.title + "\n\n" + page.content
-        );
+        // タイトルを表示
+        txtPageTitle.setText(page.title);
+
+        // 本文を表示
+        txtPageContent.setText(page.content);
         // ページ番号を更新
         txtPageNumber.setText(
                 "Page" + (currentPageIndex + 1)
