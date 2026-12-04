@@ -25,6 +25,18 @@
         android:layout_marginBottom="16dp"
         />
 
+    <!-- ページタイトル -->
+    <TextView
+        android:id="@+id/txtPageTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ページタイトル"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"/>
+
+
+
     <ImageView
         android:id="@+id/imgPage"
         android:layout_width="match_parent"

@@ -12,6 +12,7 @@ import android.widget.Button;
 import android.content.Intent;
 import android.widget.TextView;
 import android.widget.Toast;
+import com.example.okonomi.ui.ShareActivity;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -161,6 +162,17 @@ public class MainActivity extends AppCompatActivity {
 
             editorLauncher.launch(intent);
 
+        });
+
+        // 共有ボタン
+        Button btnShare = findViewById(R.id.btnShare);
+
+        btnShare.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    ShareActivity.class
+            );
+            startActivity(intent);
         });
 
 

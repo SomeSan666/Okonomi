@@ -35,6 +35,10 @@
             android:name=".ui.ComparisonActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.ShareActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
