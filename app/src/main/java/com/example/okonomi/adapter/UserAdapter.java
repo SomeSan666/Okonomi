@@ -66,6 +66,31 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
         return new HashSet<>(selectedUserIds);
     }
 
+    // 検索結果を一覧に追加する
+    public void addUsers(List<UserData> newUsers) {
+
+        for (UserData newUser : newUsers) {
+
+            boolean alreadyExists = false;
+
+            // すでに一覧にいるユーザーか確認
+            for (UserData user : userList) {
+                if (user.userId.equals(newUser.userId)) {
+                    alreadyExists = true;
+                    break;
+                }
+            }
+
+            // まだいなければ追加
+            if (!alreadyExists) {
+                userList.add(newUser);
+            }
+        }
+
+        // RecyclerViewの表示を更新
+        notifyDataSetChanged();
+    }
+
     static class UserViewHolder extends RecyclerView.ViewHolder {
 
         TextView txtUserName;
