@@ -4,59 +4,106 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="32dp">
+    android:background="#F5EBD9"
+    android:padding="16dp">
 
-    <Button
-        android:id="@+id/btnPageMenu"
-        android:layout_width="48dp"
+    <!-- 上部メニュー -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:text="⋮"
-        android:textSize="22sp"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:padding="0dp" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
-    <TextView
-        android:id="@+id/txtPageNumber"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Page 1"
-        android:textSize="22sp"
-        android:layout_marginBottom="16dp"
-        />
+        <Button
+            android:id="@+id/btnPageMenu"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:text="⋮"
+            android:textSize="22sp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp" />
 
-    <!-- ページタイトル -->
-    <TextView
-        android:id="@+id/txtPageTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="ページタイトル"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="16dp"/>
+        <TextView
+            android:id="@+id/txtPageNumber"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="Page 1"
+            android:textSize="16sp"
+            android:textColor="#806B55" />
 
+    </LinearLayout>
 
-
-    <ImageView
-        android:id="@+id/imgPage"
-        android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:scaleType="fitCenter"
-        android:visibility="gone" />
-    <TextView
-        android:id="@+id/txtPageContent"
+    <!-- 日記の紙部分 -->
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:text="ページ内容"
-        android:textSize="18sp" />
+        android:layout_marginTop="12dp"
+        android:fillViewport="true">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_diary_paper"
+            android:padding="20dp">
+
+            <!-- 日記の見出し -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="MY DIARY"
+                android:textSize="13sp"
+                android:textColor="#B58C69"
+                android:letterSpacing="0.15"
+                android:layout_marginBottom="8dp" />
+
+            <!-- ページタイトル -->
+            <TextView
+                android:id="@+id/txtPageTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ページタイトル"
+                android:textSize="25sp"
+                android:textStyle="bold"
+                android:textColor="#514437"
+                android:layout_marginBottom="18dp" />
+
+            <!-- 写真 -->
+            <ImageView
+                android:id="@+id/imgPage"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:scaleType="fitCenter"
+                android:background="#F1E8DA"
+                android:visibility="gone" />
+
+            <!-- 本文 -->
+            <TextView
+                android:id="@+id/txtPageContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="180dp"
+                android:text="ここに日記を書く..."
+                android:textSize="17sp"
+                android:textColor="#514437"
+                android:lineSpacingExtra="9dp"
+                android:layout_marginTop="18dp"
+                android:paddingBottom="16dp" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <!-- ページ追加 -->
     <Button
         android:id="@+id/btnAddPage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="＋ページ追加"
-        android:layout_marginTop="16dp"/>
-
+        android:text="＋ ページを追加"
+        android:textSize="16sp"
+        android:layout_marginTop="12dp" />
 
 </LinearLayout>

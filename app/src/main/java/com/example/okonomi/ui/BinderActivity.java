@@ -325,8 +325,14 @@ public class BinderActivity extends AppCompatActivity {
     private void showCurrentPage() {
 
         if (pages.isEmpty()) {
+            txtPageTitle.setText("");
             txtPageContent.setText("ページがありません");
             txtPageNumber.setText("Page 0");
+
+            // 表示中の画像をクリア
+            imgPage.setImageDrawable(null);
+            imgPage.setVisibility(View.GONE);
+
             return;
         }
 

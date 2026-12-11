@@ -2,23 +2,41 @@
 
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="120dp"
-    android:layout_height="180dp"
-    android:orientation="vertical">
+    android:layout_width="104dp"
+    android:layout_height="170dp"
+    android:orientation="vertical"
+    android:padding="5dp"
+    android:gravity="center">
 
-    <ImageView
-        android:id="@+id/imgCover"
+    <!-- 本の背表紙 -->
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="140dp"
-        android:background="#155D7A" />
+        android:layout_height="match_parent"
+        android:background="#FFF9EF"
+        android:padding="4dp">
 
-    <TextView
-        android:id="@+id/txtTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Binder1"
-        android:textAlignment="center"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        <ImageView
+            android:id="@+id/imgCover"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#C99D86"
+            android:scaleType="centerCrop"/>
+
+        <!-- タイトル表示 -->
+        <TextView
+            android:id="@+id/txtTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="#DDFBF5EA"
+            android:text="Binder1"
+            android:textAlignment="center"
+            android:textColor="#514437"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:maxLines="3"
+            android:padding="5dp"/>
+
+    </FrameLayout>
 
 </LinearLayout>

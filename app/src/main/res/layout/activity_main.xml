@@ -1,79 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="20dp"
-    android:gravity="center_vertical">
+    android:background="#F5EBDD"
+    android:padding="20dp">
 
+    <!-- ヘッダー -->
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="ホーム画面"
-        android:textSize="24sp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="16dp"/>
-
-    <!-- 自分のユーザーID -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="自分のユーザーID"
-        android:textSize="14sp"/>
-    <TextView
-        android:id="@+id/txtUserId"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="ユーザーIDを取得中..."
-        android:textSize="13sp"
-        android:padding="8dp"
-        android:background="#EEEEEE"
-        android:clickable="true"
-        android:focusable="true"
-        android:layout_marginBottom="16dp"/>
+        android:text="My Bookshelf"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#70543D"
+        android:layout_marginTop="12dp"/>
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="お気に入りの記録を、本棚に。"
+        android:textSize="13sp"
+        android:textColor="#A18A73"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="20dp"/>
+
+    <!-- ユーザーID -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#FFF9EF"
+        android:padding="12dp"
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="MY USER ID"
+            android:textSize="11sp"
+            android:textColor="#A18A73"/>
+
+        <TextView
+            android:id="@+id/txtUserId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ユーザーIDを取得中..."
+            android:textSize="13sp"
+            android:textColor="#70543D"
+            android:paddingTop="6dp"
+            android:clickable="true"
+            android:focusable="true"/>
+
+    </LinearLayout>
+
+    <!-- 本棚エリア -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="わたしの本棚"
+        android:textSize="19sp"
+        android:textStyle="bold"
+        android:textColor="#70543D"
+        android:layout_marginBottom="10dp"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"/>
+        android:layout_weight="1"
+        android:background="@drawable/bg_bookshelf_area"
+        android:padding="12dp"
+        android:clipToPadding="false"/>
 
-
-    <!-- ボタンを横並びにする -->
+    <!-- 下部ボタン -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center"
-        android:layout_marginTop="12dp">
+        android:layout_marginTop="14dp">
 
-        <!-- バインダー追加 -->
         <Button
             android:id="@+id/btnAdd"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_weight="1"
-            android:text="+"/>
+            android:text="＋ 本を追加"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#A77B53"/>
 
-        <!-- 共有画面へ -->
         <Button
             android:id="@+id/btnShare"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_weight="1"
             android:text="共有"
-            android:layout_marginStart="8dp"/>
+            android:textColor="#70543D"
+            android:backgroundTint="#E5D4BE"
+            android:layout_marginStart="10dp"/>
 
     </LinearLayout>
 
+    <!-- 検索欄 -->
     <EditText
         android:id="@+id/editSearch"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="検索"
-        android:layout_marginTop="12dp"/>
+        android:layout_height="48dp"
+        android:hint="⌕  バインダーを検索"
+        android:textSize="14sp"
+        android:textColor="#70543D"
+        android:textColorHint="#A18A73"
+        android:backgroundTint="#CDB99F"
+        android:paddingStart="12dp"
+        android:layout_marginTop="10dp"/>
 
 </LinearLayout>
