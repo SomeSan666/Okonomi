@@ -4,21 +4,29 @@ import com.example.okonomi.data.remote.FirebaseAuthManager;
 import com.example.okonomi.data.repository.BinderRepository;
 import com.example.okonomi.R;
 import com.example.okonomi.adapter.BinderAdapter;
+
+import android.net.Uri;
 import android.os.Bundle;
 import com.example.okonomi.util.DeleteDialogHelper;
+
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import android.view.View;
 import android.widget.Button;
 import android.content.Intent;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import com.example.okonomi.ui.ShareActivity;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 
+import java.util.ArrayList;
 import java.util.UUID;
 public class MainActivity extends AppCompatActivity {
     private BinderAdapter adapter;
@@ -225,4 +233,6 @@ public class MainActivity extends AppCompatActivity {
         // バックグラウンド時や画面遷移時に監視を停止
         repository.stopListeningIncomingShares();
     }
+
+
 }

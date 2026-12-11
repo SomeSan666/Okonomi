@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import android.net.Uri;
 import android.widget.ImageView;
 import android.view.View;
+import android.app.AlertDialog;
+import java.util.List;
 
 public class BinderActivity extends AppCompatActivity {
     private ActivityResultLauncher<Intent> pageLauncher;
@@ -161,55 +163,113 @@ public class BinderActivity extends AppCompatActivity {
                                     currentPageIndex = pages.size() - 1;
                                     showCurrentPage();
 
-                                     */
+
                                     if (title != null && content != null) {
 
-                                        String pageId = UUID.randomUUID().toString();
+                                     */
+                                    // ページの種類を取得
+                                    int layoutType = data.getIntExtra("page_layout_type", 0);
 
-                                        int order = pages.size();
+// 写真アルバムのタグを取得
+                                    ArrayList<String> receivedTags =
+                                            data.getStringArrayListExtra("page_tags");
 
-                                        PageEntity page = new PageEntity(
-                                                pageId,
-                                                binderId,
-                                                0,
-                                                title,
-                                                content,
-                                                imagePath,
-                                                order
-                                        );
+// タイトルと本文を整理
+                                    String savedTitle = title != null ? title : "";
+                                    String savedContent = content != null ? content : "";
 
-                                        repository.insertPage(page, () -> {
+// 写真アルバムの場合
+                                    if (layoutType == 2) {
 
-                                            runOnUiThread(() -> {
+                                        savedTitle = "写真アルバム";
 
-                                                pages.add(new PageData(pageId,title, content,imagePath));
+                                        if (receivedTags != null && !receivedTags.isEmpty()) {
+                                            savedContent = "タグ：" +
+                                                    android.text.TextUtils.join("、", receivedTags);
+                                        }
+                                    }
 
-                                                currentPageIndex = pages.size() - 1;
+// IDとページ番号を作成
+                                    final String pageTitleToSave = savedTitle;
+                                    final String pageContentToSave = savedContent;
+                                    String pageId = UUID.randomUUID().toString();
+                                    int order = pages.size();
 
-                                                showCurrentPage();
+// 保存するデータを作成
+                                    PageEntity page = new PageEntity(
+                                            pageId,
+                                            binderId,
+                                            layoutType,
+                                            pageTitleToSave,
+                                            pageContentToSave,
+                                            imagePath,
+                                            order
+                                    );
 
-                                            });
+// Roomに保存
+                                    repository.insertPage(page, () -> {
+
+                                        runOnUiThread(() -> {
+
+                                            pages.add(new PageData(
+                                                    pageId,
+                                                    pageTitleToSave,
+                                                    pageContentToSave,
+                                                    imagePath
+                                            ));
+
+                                            currentPageIndex = pages.size() - 1;
+
+                                            showCurrentPage();
 
                                         });
+
+                                    });
+
+
 
                                     }
 
                                 }
 
                             }
-                        }
+
                 );
         loadPages();
 
         btnAddPage.setOnClickListener(v -> {
 
-            Intent intent =
-                    new Intent(
-                            BinderActivity.this,
-                            PageEditorActivity.class
-                    );
+            String[] layouts = {
+                    "文字ページ",
+                    "文字＋写真ページ",
+                    "写真アルバム"
+            };
 
-            pageLauncher.launch(intent);
+            new AlertDialog.Builder(BinderActivity.this)
+                    .setTitle("ページの種類を選択")
+                    .setItems(layouts, (dialog, which) -> {
+
+                        Intent intent;
+
+                        if (which == 2) {
+                            // 写真アルバム専用画面
+                            intent = new Intent(
+                                    BinderActivity.this,
+                                    PhotoAlbumEditorActivity.class
+                            );
+                        } else {
+                            // 通常のページ編集画面
+                            intent = new Intent(
+                                    BinderActivity.this,
+                                    PageEditorActivity.class
+                            );
+
+                            intent.putExtra("page_layout_type", which);
+                        }
+
+                        pageLauncher.launch(intent);
+                    })
+                    .show();
 
         });
 

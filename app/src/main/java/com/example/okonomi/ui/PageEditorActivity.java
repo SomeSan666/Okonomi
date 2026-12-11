@@ -2,9 +2,11 @@ package com.example.okonomi.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.net.Uri;
+import android.widget.Spinner;
 import android.widget.Toast;
 import android.widget.ImageView;
 import androidx.activity.result.ActivityResultLauncher;
@@ -51,6 +53,28 @@ public class PageEditorActivity extends AppCompatActivity {
                 findViewById(R.id.btnImage);
         imagePreview =
                 findViewById(R.id.imagePreview);
+
+        // レイアウト選択
+        Spinner spinnerLayout = findViewById(R.id.spinnerLayout);
+
+        String[] layoutNames = {
+                "文字だけ",
+                "文字と写真",
+                "写真（タグ付き）"
+        };
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                layoutNames
+        );
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        spinnerLayout.setAdapter(adapter);
+
 
         /*
         btnImage.setOnClickListener(v -> {
@@ -117,6 +141,9 @@ public class PageEditorActivity extends AppCompatActivity {
             String content =
                     editContent.getText().toString();
 
+            // 選択されたレイアウト番号
+            int layoutType = spinnerLayout.getSelectedItemPosition();
+
             Intent resultIntent =
                     new Intent();
 
@@ -129,6 +156,7 @@ public class PageEditorActivity extends AppCompatActivity {
                     "page_content",
                     content
             );
+            resultIntent.putExtra("page_layout_type", layoutType);
 
             resultIntent.putExtra(
                     "page_image",
