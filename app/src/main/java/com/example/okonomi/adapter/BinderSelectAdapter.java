@@ -21,7 +21,7 @@ import java.util.Set;
 public class BinderSelectAdapter
         extends RecyclerView.Adapter<BinderSelectAdapter.BinderViewHolder> {
 
-    private final List<BinderEntity> binderList;
+    private final List<BinderEqntity> binderList;
     private final Set<String> selectedBinderIds = new HashSet<>();
 
     public BinderSelectAdapter(List<BinderEntity> binderList) {
@@ -72,6 +72,14 @@ public class BinderSelectAdapter
     // 選択されたバインダーIDを取得
     public Set<String> getSelectedBinderIds() {
         return new HashSet<>(selectedBinderIds);
+    }
+    // 表示するバインダー一覧を更新する（初期読み込み・検索絞り込み用）
+    public void updateBinders(List<BinderEntity> newBinders) {
+        binderList.clear();
+        if (newBinders != null) {
+            binderList.addAll(newBinders);
+        }
+        notifyDataSetChanged();
     }
 
     static class BinderViewHolder extends RecyclerView.ViewHolder {

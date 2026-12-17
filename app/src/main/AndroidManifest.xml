@@ -40,7 +40,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".ui.MainActivity$PhotoAlbumEditorActivity"
+            android:name=".ui.PhotoAlbumEditorActivity"
             android:exported="false" />
 
     </application>
