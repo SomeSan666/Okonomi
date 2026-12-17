@@ -21,7 +21,7 @@ import java.util.Set;
 public class BinderSelectAdapter
         extends RecyclerView.Adapter<BinderSelectAdapter.BinderViewHolder> {
 
-    private final List<BinderEqntity> binderList;
+    private final List<BinderEntity> binderList;
     private final Set<String> selectedBinderIds = new HashSet<>();
 
     public BinderSelectAdapter(List<BinderEntity> binderList) {
