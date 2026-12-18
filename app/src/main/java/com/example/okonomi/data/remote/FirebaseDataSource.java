@@ -4,6 +4,8 @@ package com.example.okonomi.data.remote;
 - */
 import com.example.okonomi.BinderDataProto.Binder;
 import com.example.okonomi.model.UserModel;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -22,8 +24,13 @@ public class FirebaseDataSource {
     private static final long MAX_PB_DOWNLOAD_BYTES = 10 * 1024 * 1024; // 上限10MB
 
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
-    private final FirebaseStorage storage = FirebaseStorage.getInstance();
-
+    //private final FirebaseStorage storage = FirebaseStorage.getInstance();
+    //private final FirebaseDatabase realtimeDb = FirebaseDatabase.getInstance();
+    private final FirebaseDatabase realtimeDb =
+            FirebaseDatabase.getInstance(
+                    "https://okonomi-9ab58-default-rtdb.asia-southeast1.firebasedatabase.app/"
+            );
+    private final DatabaseReference realtimeRef = realtimeDb.getReference();
     private final Map<String, RemoteBinderRecord> mockCloudBinders = new ConcurrentHashMap<>();
     private final Map<String, RemoteLockInfo> mockCloudLocks = new ConcurrentHashMap<>();
 
@@ -218,21 +225,55 @@ public class FirebaseDataSource {
             OnCompleteListener listener
     ) {
         if (binder == null || recipientIds == null || recipientIds.isEmpty()) {
-            listener.onFailure(new IllegalArgumentException("バインダーまたは共有先が空です"));
+            listener.onFailure(
+                    new IllegalArgumentException("バインダーまたは共有先が空です")
+            );
             return;
         }
 
+        // 共有データを識別するID
         String shareId = UUID.randomUUID().toString();
-        String storagePath = "shared/" + shareId + ".pb";
+
+        // Realtime Database上の保存先
+        String storagePath = "shared/" + shareId;
+
+        // protobufをバイト配列に変換
         byte[] pbBytes = binder.toByteArray();
 
-        StorageReference ref = storage.getReference().child(storagePath);
-        ref.putBytes(pbBytes)
-                .addOnSuccessListener(taskSnapshot -> {
+        // バイト配列をBase64文字列に変換
+        String encodedData = android.util.Base64.encodeToString(
+                pbBytes,
+                android.util.Base64.NO_WRAP
+        );
+
+        // Realtime Databaseに保存
+        //realtimeRef.child(storagePath)
+          //      .setValue(encodedData)
+            //    .addOnSuccessListener(unused -> {
+        Map<String, Boolean> recipientMap = new HashMap<>();
+        for (String recipientId : recipientIds) {
+            recipientMap.put(recipientId, true);
+        }
+
+        // Realtime Databaseに保存するデータを作成
+        Map<String, Object> sharedData = new HashMap<>();
+        sharedData.put("senderId", senderId);
+        sharedData.put("recipientIds", recipientMap);
+        sharedData.put("data", encodedData);
+
+        // Realtime Databaseに保存
+        realtimeRef.child(storagePath)
+                .setValue(sharedData)
+                .addOnSuccessListener(unused -> {
+
+                    // Firestoreに共有通知を登録
                     Map<String, Object> shareDoc = new HashMap<>();
                     shareDoc.put("shareId", shareId);
                     shareDoc.put("senderId", senderId);
+
+                    // Firestore側はListのまま保存する
                     shareDoc.put("recipientIds", recipientIds);
+
                     shareDoc.put("binderTitle", binder.getTitle());
                     shareDoc.put("storagePath", storagePath);
                     shareDoc.put("createdAt", System.currentTimeMillis());
@@ -240,7 +281,7 @@ public class FirebaseDataSource {
                     db.collection("shares")
                             .document(shareId)
                             .set(shareDoc)
-                            .addOnSuccessListener(unused -> listener.onSuccess())
+                            .addOnSuccessListener(result -> listener.onSuccess())
                             .addOnFailureListener(listener::onFailure);
                 })
                 .addOnFailureListener(listener::onFailure);
@@ -269,12 +310,33 @@ public class FirebaseDataSource {
 
     // 4. Storageから.pbをダウンロードしてBinderに復元
     public void downloadSharedBinder(String storagePath, OnBinderDownloadedListener listener) {
-        StorageReference ref = storage.getReference().child(storagePath);
-        ref.getBytes(MAX_PB_DOWNLOAD_BYTES)
-                .addOnSuccessListener(bytes -> {
+
+        // Realtime Databaseから共有データを取得
+        realtimeRef.child(storagePath)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+
+                    //String encodedData = snapshot.getValue(String.class);
+                    String encodedData = snapshot.child("data").getValue(String.class);
+                    if (encodedData == null) {
+                        listener.onFailure(
+                                new Exception("共有データが見つかりません")
+                        );
+                        return;
+                    }
+
                     try {
-                        Binder binder = Binder.parseFrom(bytes);
+                        // Base64文字列をバイト配列に戻す
+                        byte[] pbBytes = android.util.Base64.decode(
+                                encodedData,
+                                android.util.Base64.NO_WRAP
+                        );
+
+                        // protobufのBinderに復元
+                        Binder binder = Binder.parseFrom(pbBytes);
+
                         listener.onSuccess(binder);
+
                     } catch (Exception e) {
                         listener.onFailure(e);
                     }

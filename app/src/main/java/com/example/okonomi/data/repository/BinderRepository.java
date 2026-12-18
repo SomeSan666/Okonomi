@@ -1,5 +1,6 @@
 package com.example.okonomi.data.repository;
 
+import com.example.okonomi.BinderDataProto;
 import com.example.okonomi.BinderDataProto.Binder;
 import com.example.okonomi.data.AppDatabase;
 import com.example.okonomi.data.entity.BinderEntity;
@@ -354,32 +355,76 @@ public class BinderRepository {
     // ==========================================
     // 共有機能：4. Entity ⇔ Proto 変換（詳細フィールドは後続で差し込み）
     // ==========================================
-    private Binder convertToProto(BinderEntity binderEntity, List<PageEntity> pageEntities) {
+
+    private Binder convertToProto(
+            BinderEntity binderEntity,
+            List<PageEntity> pageEntities
+    ) {
+        // バインダーの基本情報を設定
         Binder.Builder builder = Binder.newBuilder()
                 .setId(binderEntity.id)
-                .setTitle(binderEntity.title);
+                .setTitle(binderEntity.title)
+                .setCreatedAt(binderEntity.createdAt)
+                .setUpdatedAt(binderEntity.updatedAt);
 
-        // TODO: 表紙の色・画像・作成日時、および pageEntities（本文・画像ファイル→バイト配列）を builder に詰める
+
+
+        // ページを1つずつProtobufに変換
+        for (PageEntity page : pageEntities) {
+
+            BinderDataProto.Page.Builder pageBuilder =
+                    BinderDataProto.Page.newBuilder()
+                            .setId(page.id)
+                            .setOrderIndex(page.pageOrder)
+                            .setLayoutType(String.valueOf(page.layoutType))
+                            .setTitle(page.title != null ? page.title : "")
+                            .setTextContent(page.content != null ? page.content : "");
+
+            // 画像パスが空でなければProtobufに追加
+            if (page.imagePaths != null && !page.imagePaths.isEmpty()) {
+                pageBuilder.addImagePaths(page.imagePaths);
+            }
+
+            // バインダーにページを追加
+            builder.addPages(pageBuilder);
+        }
+
         return builder.build();
     }
 
-    private void saveReceivedProtoToRoom(Binder protoBinder) {
-        // コピー配布として独立させるため、新しいIDを発行して保存
-        String newBinderId = UUID.randomUUID().toString();
-        long now = System.currentTimeMillis();
 
+    private void saveReceivedProtoToRoom(Binder protoBinder) {
+        // コピーとして保存するため、新しいIDを発行
+        String newBinderId = UUID.randomUUID().toString();
+
+        // バインダー情報をRoom用に変換
         BinderEntity newBinder = new BinderEntity(
                 newBinderId,
                 protoBinder.getTitle(),
-                now, // createdAt
-                now  // updatedAt
+                protoBinder.getCreatedAt(),
+                protoBinder.getUpdatedAt()
         );
 
-        // Roomへの保存（これが抜けると一覧に追加されない）
+        // バインダーを保存
         database.binderDao().insert(newBinder);
 
-        // TODO: protoBinder内のページ一覧をループし、画像バイト配列を appContext.getFilesDir() に保存して
-        //       PageEntity（binderId = newBinderId）を database.pageDao().insert(page) で保存する
+        // ページを1つずつRoomに保存
+        for (BinderDataProto.Page protoPage : protoBinder.getPagesList()) {
+
+            PageEntity newPage = new PageEntity(
+                    UUID.randomUUID().toString(),
+                    newBinderId,
+                    Integer.parseInt(protoPage.getLayoutType()),
+                    protoPage.getTitle(),
+                    protoPage.getTextContent(),
+                    protoPage.getImagePathsCount() > 0
+                            ? protoPage.getImagePaths(0)
+                            : "",
+                    protoPage.getOrderIndex()
+            );
+
+            database.pageDao().insert(newPage);
+        }
     }
 
 }
