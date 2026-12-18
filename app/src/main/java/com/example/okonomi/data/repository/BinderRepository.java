@@ -211,6 +211,23 @@ public class BinderRepository {
         void onLoaded(List<PageEntity> pages);
 
     }
+
+    // ==========================================
+    // 共有機能：0. ユーザー登録
+    // ==========================================
+    public void registerUser(
+            String userId,
+            String userName,
+            FirebaseDataSource.OnCompleteListener listener) {
+
+        firebaseDataSource.registerUser(
+                userId,
+                userName,
+                listener
+        );
+    }
+
+
     // ==========================================
     // 共有機能：1. ユーザー検索（ペアの画面から呼ぶ）
     // ==========================================

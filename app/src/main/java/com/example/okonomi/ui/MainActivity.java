@@ -45,28 +45,73 @@ public class MainActivity extends AppCompatActivity {
         TextView txtUserId = findViewById(R.id.txtUserId);
         // FirebaseからユーザーIDを取得
         authManager.getOrCreateUserId(new FirebaseAuthManager.OnUserIdReadyListener() {
+
             @Override
             public void onSuccess(String userId) {
-                //取得したIdを保持
+
+                // ① UIDを保存
                 currentUserId = userId;
-                runOnUiThread(() -> {
-                    txtUserId.setText(userId);
-                    //自分あての共有藩士を開始
-                    startShareListening();
-                });
+
+                // ② UIDを画面に表示
+                txtUserId.setText(userId);
+
+                android.util.Log.d(
+                        "AUTH_DEBUG",
+                        "UID表示成功: " + txtUserId.getText()
+                );
+
+                // ③ Firestoreにユーザー登録（1回だけ）
+                repository.registerUser(
+                        userId,
+                        userId,
+                        new com.example.okonomi.data.remote.FirebaseDataSource.OnCompleteListener() {
+
+                            @Override
+                            public void onSuccess() {
+
+                                android.util.Log.d(
+                                        "USER_DEBUG",
+                                        "Firestore登録成功！"
+                                );
+
+                                // ④ 共有の受信監視を開始
+                                startShareListening();
+                            }
+
+                            @Override
+                            public void onFailure(Exception e) {
+
+                                android.util.Log.e(
+                                        "USER_DEBUG",
+                                        "Firestore登録失敗",
+                                        e
+                                );
+
+                                Toast.makeText(
+                                        MainActivity.this,
+                                        "ユーザー登録失敗: " + e.getMessage(),
+                                        Toast.LENGTH_LONG
+                                ).show();
+                            }
+                        });
             }
 
             @Override
             public void onFailure(Exception e) {
-                runOnUiThread(() -> {
-                    txtUserId.setText("ユーザーIDを取得できませんでした");
 
-                    Toast.makeText(
-                            MainActivity.this,
-                            "Firebase認証エラー: " + e.getMessage(),
-                            Toast.LENGTH_LONG
-                    ).show();
-                });
+                txtUserId.setText("ユーザーID取得失敗");
+
+                android.util.Log.e(
+                        "AUTH_DEBUG",
+                        "Firebase認証失敗",
+                        e
+                );
+
+                Toast.makeText(
+                        MainActivity.this,
+                        "認証エラー: " + e.getMessage(),
+                        Toast.LENGTH_LONG
+                ).show();
             }
         });
 

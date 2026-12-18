@@ -144,6 +144,45 @@ public class FirebaseDataSource {
     }
 
     // ==========================================
+// ユーザー登録
+// ==========================================
+    public void registerUser(
+            String userId,
+            String userName,
+            OnCompleteListener listener) {
+
+        android.util.Log.d("USER_DEBUG", "Firestore登録開始");
+
+        Map<String, Object> userData = new HashMap<>();
+        userData.put("userId", userId);
+        userData.put("userName", userName);
+
+        db.collection("users")
+                .document(userId)
+                .set(userData)
+                .addOnSuccessListener(unused -> {
+
+                    android.util.Log.d(
+                            "USER_DEBUG",
+                            "Firestore保存成功！ UID = " + userId
+                    );
+
+                    listener.onSuccess();
+                })
+                .addOnFailureListener(e -> {
+
+                    android.util.Log.e(
+                            "USER_DEBUG",
+                            "Firestore保存失敗",
+                            e
+                    );
+
+                    listener.onFailure(e);
+                });
+    }
+
+
+    // ==========================================
     // 共有機能用に追加したメソッド
     // ==========================================
 

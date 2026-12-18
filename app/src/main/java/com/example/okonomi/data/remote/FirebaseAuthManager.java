@@ -22,33 +22,61 @@ public class FirebaseAuthManager {
     public void getOrCreateUserId(
             OnUserIdReadyListener listener) {
 
-        FirebaseUser currentUser = auth.getCurrentUser();
 
-        // すでにログイン済みなら既存のIDを返す
-        if (currentUser != null) {
-            listener.onSuccess(currentUser.getUid());
-            return;
+
+            FirebaseUser currentUser = auth.getCurrentUser();
+
+            android.util.Log.d(
+                    "AUTH_DEBUG",
+                    "認証開始。currentUser = " + currentUser
+            );
+
+            if (currentUser != null) {
+
+                android.util.Log.d(
+                        "AUTH_DEBUG",
+                        "既存UID = " + currentUser.getUid()
+                );
+
+                listener.onSuccess(currentUser.getUid());
+                return;
+            }
+
+            auth.signInAnonymously()
+                    .addOnCompleteListener(task -> {
+
+                        if (task.isSuccessful()) {
+
+                            FirebaseUser user = auth.getCurrentUser();
+
+                            if (user != null) {
+
+                                android.util.Log.d(
+                                        "AUTH_DEBUG",
+                                        "新規UID = " + user.getUid()
+                                );
+
+                                listener.onSuccess(user.getUid());
+
+                            } else {
+                                listener.onFailure(
+                                        new Exception("ユーザー情報を取得できませんでした")
+                                );
+                            }
+
+                        } else {
+
+                            android.util.Log.e(
+                                    "AUTH_DEBUG",
+                                    "匿名認証失敗",
+                                    task.getException()
+                            );
+
+                            listener.onFailure(task.getException());
+                        }
+                    });
         }
 
-        // 初回なら匿名アカウントを作成
-        auth.signInAnonymously()
-                .addOnCompleteListener(task -> {
 
-                    if (task.isSuccessful()) {
 
-                        FirebaseUser user = auth.getCurrentUser();
-
-                        if (user != null) {
-                            listener.onSuccess(user.getUid());
-                        } else {
-                            listener.onFailure(
-                                    new Exception("ユーザー情報を取得できませんでした")
-                            );
-                        }
-
-                    } else {
-                        listener.onFailure(task.getException());
-                    }
-                });
-    }
 }
