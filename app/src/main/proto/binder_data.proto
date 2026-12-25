@@ -13,6 +13,8 @@ message Page {
     repeated string image_paths = 5;
     string title = 6;
     bytes image_data = 7;
+
+
 }
 
 // バインダー情報
@@ -27,4 +29,6 @@ message Binder {
 
     // バインダーに含まれるページ一覧
     repeated Page pages = 8;
+    // 表紙カラー
+        int32 color = 9;
 }

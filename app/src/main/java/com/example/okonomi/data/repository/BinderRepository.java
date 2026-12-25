@@ -370,7 +370,8 @@ public class BinderRepository {
                 .setId(binderEntity.id)
                 .setTitle(binderEntity.title)
                 .setCreatedAt(binderEntity.createdAt)
-                .setUpdatedAt(binderEntity.updatedAt);
+                .setUpdatedAt(binderEntity.updatedAt)
+                .setColor(binderEntity.color);;
 
 
 
@@ -444,7 +445,7 @@ public class BinderRepository {
                 protoBinder.getTitle(),
                 protoBinder.getCreatedAt(),
                 protoBinder.getUpdatedAt(),
-                android.graphics.Color.parseColor("#155D7A")
+                protoBinder.getColor()
         );
 
         // バインダーを保存
