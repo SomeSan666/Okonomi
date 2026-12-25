@@ -48,6 +48,7 @@ import java.util.ArrayList;
             Button btnImage = findViewById(R.id.btnImage);
             Button btnAddTag = findViewById(R.id.btnAddTag);
             Button btnSave = findViewById(R.id.btnSave);
+            Button btnCancel = findViewById(R.id.btnCancel);
 
             // 写真選択機能
             pickMediaLauncher = registerForActivityResult(
@@ -70,6 +71,12 @@ import java.util.ArrayList;
                         }
                     }
             );
+
+            // キャンセルボタン
+            btnCancel.setOnClickListener(v -> {
+                setResult(RESULT_CANCELED);
+                finish();
+            });
 
             // 写真選択ボタン
             btnImage.setOnClickListener(v -> {

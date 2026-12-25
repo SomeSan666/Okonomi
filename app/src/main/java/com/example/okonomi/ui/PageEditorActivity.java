@@ -1,16 +1,18 @@
+
 package com.example.okonomi.ui;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.net.Uri;
-import android.widget.Spinner;
+import android.widget.ImageView;
 import android.widget.Toast;
+
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import android.widget.ImageView;
+
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -26,101 +28,62 @@ public class PageEditorActivity extends AppCompatActivity {
             pickMediaLauncher;
 
     private Uri selectedImageUri;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        setContentView(
-                R.layout.activity_page_editor
-        );
-        /*
-        Toast.makeText(
-                this,
-                "画像追加予定",
-                Toast.LENGTH_SHORT
-        ).show();
+        setContentView(R.layout.activity_page_editor);
 
-         */
+        EditText editTitle = findViewById(R.id.editTitle);
+        EditText editContent = findViewById(R.id.editContent);
 
-        EditText editTitle =
-                findViewById(R.id.editTitle);
+        Button btnSave = findViewById(R.id.btnSave);
+        Button btnCancel = findViewById(R.id.btnCancel);
+        Button btnImage = findViewById(R.id.btnImage);
 
-        EditText editContent =
-                findViewById(R.id.editContent);
+        imagePreview = findViewById(R.id.imagePreview);
 
-        Button btnSave =
-                findViewById(R.id.btnSave);
+        // BinderActivityからページ種類を受け取る
+        final int layoutType =
+                getIntent().getIntExtra("page_layout_type", 0);
 
-        Button btnImage =
-                findViewById(R.id.btnImage);
-        imagePreview =
-                findViewById(R.id.imagePreview);
+        // ページ種類に応じて画像関連のUIを設定
+        if (layoutType == 0) {
+            // 文字だけ
+            btnImage.setVisibility(View.GONE);
+            imagePreview.setVisibility(View.GONE);
+        } else {
+            // 文字と写真
+            btnImage.setVisibility(View.VISIBLE);
+        }
 
-        // レイアウト選択
-        Spinner spinnerLayout = findViewById(R.id.spinnerLayout);
-
-        String[] layoutNames = {
-                "文字だけ",
-                "文字と写真",
-                "写真（タグ付き）"
-        };
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                layoutNames
-        );
-
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
-        );
-
-        spinnerLayout.setAdapter(adapter);
-
-
-        /*
-        btnImage.setOnClickListener(v -> {
-            Toast.makeText(
-                    this,
-                    "画像追加予定",
-                    Toast.LENGTH_SHORT
-            ).show();
-        });
-
-
-         */
         // 写真選択画面の結果を受け取る
         pickMediaLauncher =
                 registerForActivityResult(
                         new ActivityResultContracts.PickVisualMedia(),
                         uri -> {
-
                             if (uri != null) {
-
                                 selectedImageUri = uri;
 
                                 try {
-                                    getContentResolver().takePersistableUriPermission(
-                                            uri,
-                                            Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                    );
+                                    getContentResolver()
+                                            .takePersistableUriPermission(
+                                                    uri,
+                                                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                            );
                                 } catch (SecurityException e) {
                                     e.printStackTrace();
                                 }
 
-
                                 imagePreview.setImageURI(uri);
-
-                                imagePreview.setVisibility(
-                                        ImageView.VISIBLE
-                                );
+                                imagePreview.setVisibility(View.VISIBLE);
                             }
                         }
                 );
 
         // 画像追加ボタン
         btnImage.setOnClickListener(v -> {
-
             pickMediaLauncher.launch(
                     new PickVisualMediaRequest.Builder()
                             .setMediaType(
@@ -130,16 +93,19 @@ public class PageEditorActivity extends AppCompatActivity {
                             )
                             .build()
             );
-
         });
 
+        // キャンセルボタン
+        btnCancel.setOnClickListener(v -> {
+            setResult(RESULT_CANCELED);
+            finish();
+        });
 
-
+        // 保存ボタン
         btnSave.setOnClickListener(v -> {
 
-            String title =
-                    editTitle.getText().toString();
-
+            String title = editTitle.getText().toString();
+            String content = editContent.getText().toString();
 
             // 選択した写真をバイトデータとして読み込む
             byte[] imageData = null;
@@ -173,24 +139,12 @@ public class PageEditorActivity extends AppCompatActivity {
                     return;
                 }
             }
-            String content =
-                    editContent.getText().toString();
 
-            // 選択されたレイアウト番号
-            int layoutType = spinnerLayout.getSelectedItemPosition();
+            // 保存するページ情報を作成
+            Intent resultIntent = new Intent();
 
-            Intent resultIntent =
-                    new Intent();
-
-            resultIntent.putExtra(
-                    "page_title",
-                    title
-            );
-
-            resultIntent.putExtra(
-                    "page_content",
-                    content
-            );
+            resultIntent.putExtra("page_title", title);
+            resultIntent.putExtra("page_content", content);
             resultIntent.putExtra("page_layout_type", layoutType);
 
             resultIntent.putExtra(
@@ -198,27 +152,12 @@ public class PageEditorActivity extends AppCompatActivity {
                     selectedImageUri != null
                             ? selectedImageUri.toString()
                             : ""
-
             );
+
             resultIntent.putExtra("page_image_data", imageData);
 
-            if (selectedImageUri != null) {
-                resultIntent.putExtra(
-                        "page_image",
-                        selectedImageUri.toString()
-                );
-            }
-
-            setResult(
-                    RESULT_OK,
-                    resultIntent
-            );
-
+            setResult(RESULT_OK, resultIntent);
             finish();
-
         });
-
     }
-
-
 }
