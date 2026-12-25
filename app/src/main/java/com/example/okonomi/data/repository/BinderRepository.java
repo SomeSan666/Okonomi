@@ -8,7 +8,9 @@ import com.example.okonomi.data.entity.PageEntity;
 import com.example.okonomi.data.remote.FirebaseDataSource;
 import com.example.okonomi.util.ShareSyncPrefs;
 import com.google.firebase.firestore.ListenerRegistration;
-
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +23,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import android.net.Uri;
+import java.io.InputStream;
+
 
 public class BinderRepository {
 
@@ -381,9 +386,45 @@ public class BinderRepository {
                             .setTextContent(page.content != null ? page.content : "");
 
             // 画像パスが空でなければProtobufに追加
+            //if (page.imagePaths != null && !page.imagePaths.isEmpty()) {
+              //  pageBuilder.addImagePaths(page.imagePaths);
+            // 写真がある場合、URIから画像データを読み込む
             if (page.imagePaths != null && !page.imagePaths.isEmpty()) {
-                pageBuilder.addImagePaths(page.imagePaths);
+
+                try (InputStream inputStream =
+                             appContext.getContentResolver().openInputStream(
+                                     Uri.parse(page.imagePaths)
+                             )) {
+
+                    if (inputStream != null) {
+                        byte[] imageData = new byte[8192];
+                        java.io.ByteArrayOutputStream outputStream =
+                                new java.io.ByteArrayOutputStream();
+
+                        int length;
+
+                        while ((length = inputStream.read(imageData)) != -1) {
+                            outputStream.write(imageData, 0, length);
+                        }
+
+                        pageBuilder.setImageData(
+                                com.google.protobuf.ByteString.copyFrom(
+                                        outputStream.toByteArray()
+                                )
+                        );
+                    }
+
+                } catch (Exception e) {
+                    android.util.Log.e(
+                            "SHARE_DEBUG",
+                            "写真の読み込みに失敗しました",
+                            e
+                    );
+                }
             }
+
+
+
 
             // バインダーにページを追加
             builder.addPages(pageBuilder);
@@ -408,8 +449,47 @@ public class BinderRepository {
         // バインダーを保存
         database.binderDao().insert(newBinder);
 
+        // 受信した写真を保存するフォルダ
+        File imageDir = new File(
+                appContext.getFilesDir(),
+                "shared_images"
+        );
+
+        if (!imageDir.exists()) {
+            imageDir.mkdirs();
+        }
+
         // ページを1つずつRoomに保存
         for (BinderDataProto.Page protoPage : protoBinder.getPagesList()) {
+            String imagePath = "";
+            // 写真データがある場合
+            if (!protoPage.getImageData().isEmpty()) {
+
+                File imageFile = new File(
+                        imageDir,
+                        UUID.randomUUID().toString() + ".img"
+                );
+
+                try (FileOutputStream outputStream =
+                             new FileOutputStream(imageFile)) {
+
+                    outputStream.write(
+                            protoPage.getImageData().toByteArray()
+                    );
+
+                    imagePath = Uri.fromFile(imageFile).toString();
+
+                } catch (IOException e) {
+
+                    android.util.Log.e(
+                            "SHARE_DEBUG",
+                            "受信した写真の保存に失敗しました",
+                            e
+                    );
+                }
+            }
+
+
 
             PageEntity newPage = new PageEntity(
                     UUID.randomUUID().toString(),
@@ -417,9 +497,7 @@ public class BinderRepository {
                     Integer.parseInt(protoPage.getLayoutType()),
                     protoPage.getTitle(),
                     protoPage.getTextContent(),
-                    protoPage.getImagePathsCount() > 0
-                            ? protoPage.getImagePaths(0)
-                            : "",
+                    imagePath,
                     protoPage.getOrderIndex()
             );
 

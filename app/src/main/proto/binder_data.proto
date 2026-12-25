@@ -12,6 +12,7 @@ message Page {
     string text_content = 4;
     repeated string image_paths = 5;
     string title = 6;
+    bytes image_data = 7;
 }
 
 // バインダー情報

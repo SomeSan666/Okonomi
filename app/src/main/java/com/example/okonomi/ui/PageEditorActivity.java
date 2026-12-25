@@ -8,6 +8,8 @@ import android.widget.EditText;
 import android.net.Uri;
 import android.widget.Spinner;
 import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import android.widget.ImageView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -138,6 +140,39 @@ public class PageEditorActivity extends AppCompatActivity {
             String title =
                     editTitle.getText().toString();
 
+
+            // 選択した写真をバイトデータとして読み込む
+            byte[] imageData = null;
+
+            if (selectedImageUri != null) {
+                try (InputStream inputStream =
+                             getContentResolver().openInputStream(selectedImageUri);
+                     ByteArrayOutputStream outputStream =
+                             new ByteArrayOutputStream()) {
+
+                    if (inputStream != null) {
+                        byte[] buffer = new byte[4096];
+                        int length;
+
+                        while ((length = inputStream.read(buffer)) != -1) {
+                            outputStream.write(buffer, 0, length);
+                        }
+
+                        imageData = outputStream.toByteArray();
+                    }
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+
+                    Toast.makeText(
+                            this,
+                            "写真の読み込みに失敗しました",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    return;
+                }
+            }
             String content =
                     editContent.getText().toString();
 
@@ -163,7 +198,9 @@ public class PageEditorActivity extends AppCompatActivity {
                     selectedImageUri != null
                             ? selectedImageUri.toString()
                             : ""
+
             );
+            resultIntent.putExtra("page_image_data", imageData);
 
             if (selectedImageUri != null) {
                 resultIntent.putExtra(
