@@ -18,6 +18,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 
 public class BinderAdapter extends RecyclerView.Adapter<BinderAdapter.ViewHolder> {
     /*
@@ -96,9 +98,26 @@ public class BinderAdapter extends RecyclerView.Adapter<BinderAdapter.ViewHolder
         );
 
          */
+
+
+        //holder.txtTitle.setText(binder.title);
+
+
         BinderEntity binder = binders.get(position);
 
+// バインダーのタイトルを表示
         holder.txtTitle.setText(binder.title);
+
+// 保存されているカラーを表紙に反映
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(binder.color);
+        background.setCornerRadius(5 * holder.itemView.getResources()
+                .getDisplayMetrics().density);
+        //background.setCornerRadius(0);
+
+        holder.imgCover.setBackground(background);
+
+
         holder.itemView.setOnClickListener(v -> {
 
             Intent intent =

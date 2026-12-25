@@ -8,32 +8,63 @@
     android:padding="5dp"
     android:gravity="center">
 
-    <!-- 本の背表紙 -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#FFF9EF"
-        android:padding="4dp">
+        android:layout_height="match_parent">
 
+        <!-- ページ全体 -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginStart="5dp"
+            android:background="#E8E3D9"/>
+
+        <!-- 右側のページ -->
+        <View
+            android:layout_width="6dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:background="#E5E0D7"/>
+
+        <!-- 上側のページ -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginStart="5dp"
+            android:layout_gravity="top"
+            android:background="#F5F0E7"/>
+
+        <!-- 表紙 -->
         <ImageView
             android:id="@+id/imgCover"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="6dp"
             android:background="#C99D86"
             android:scaleType="centerCrop"/>
 
-        <!-- タイトル表示 -->
+        <!-- 丸みのある背表紙 -->
+        <View
+            android:layout_width="16dp"
+            android:layout_height="match_parent"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_binder_spine"/>
+
+        <!-- タイトル -->
         <TextView
             android:id="@+id/txtTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:background="#DDFBF5EA"
-            android:text="Binder1"
-            android:textAlignment="center"
-            android:textColor="#514437"
+            android:layout_marginStart="19dp"
+            android:layout_marginEnd="12dp"
+            android:background="@android:color/transparent"
+            android:textColor="#FFF9EF"
             android:textSize="13sp"
             android:textStyle="bold"
+            android:letterSpacing="0.04"
+
             android:maxLines="3"
             android:padding="5dp"/>
 

@@ -11,7 +11,7 @@ import com.example.okonomi.data.entity.PageEntity;
 
 @Database(
         entities = {BinderEntity.class, PageEntity.class},
-        version = 2,
+        version = 3,
         exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {

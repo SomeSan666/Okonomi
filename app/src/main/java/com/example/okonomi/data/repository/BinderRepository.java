@@ -443,7 +443,8 @@ public class BinderRepository {
                 newBinderId,
                 protoBinder.getTitle(),
                 protoBinder.getCreatedAt(),
-                protoBinder.getUpdatedAt()
+                protoBinder.getUpdatedAt(),
+                android.graphics.Color.parseColor("#155D7A")
         );
 
         // バインダーを保存

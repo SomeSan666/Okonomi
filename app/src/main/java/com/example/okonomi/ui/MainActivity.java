@@ -160,6 +160,10 @@ public class MainActivity extends AppCompatActivity {
                                     String title =
                                             data.getStringExtra(
                                                     "binder_title");
+                                    int color = data.getIntExtra(
+                                            "binder_color",
+                                            android.graphics.Color.parseColor("#155D7A")
+                                    );
                                     /*
                                     Toast.makeText(
                                             this,
@@ -183,7 +187,8 @@ public class MainActivity extends AppCompatActivity {
                                                 id,
                                                 title,
                                                 now,
-                                                now
+                                                now,
+                                                color
                                         );
 
                                         // Roomに保存
