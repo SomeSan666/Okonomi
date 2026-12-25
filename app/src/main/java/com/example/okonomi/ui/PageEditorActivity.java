@@ -29,6 +29,8 @@ public class PageEditorActivity extends AppCompatActivity {
 
     private Uri selectedImageUri;
 
+    private String originalImagePath = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -47,6 +49,31 @@ public class PageEditorActivity extends AppCompatActivity {
         // BinderActivityからページ種類を受け取る
         final int layoutType =
                 getIntent().getIntExtra("page_layout_type", 0);
+
+        // 編集モードかどうかを確認
+        boolean editMode = getIntent().getBooleanExtra("edit_mode", false);
+
+// 編集モードなら、既存のページ情報を読み込む
+        if (editMode) {
+
+            String title = getIntent().getStringExtra("page_title");
+            String content = getIntent().getStringExtra("page_content");
+
+            originalImagePath = getIntent().getStringExtra("page_image");
+
+            // タイトルと本文を入力欄に表示
+            editTitle.setText(title != null ? title : "");
+            editContent.setText(content != null ? content : "");
+
+            // 既存の写真を表示
+            if (originalImagePath != null && !originalImagePath.isEmpty()) {
+
+                Uri imageUri = Uri.parse(originalImagePath);
+
+                imagePreview.setImageURI(imageUri);
+                imagePreview.setVisibility(View.VISIBLE);
+            }
+        }
 
         // ページ種類に応じて画像関連のUIを設定
         if (layoutType == 0) {
@@ -107,39 +134,6 @@ public class PageEditorActivity extends AppCompatActivity {
             String title = editTitle.getText().toString();
             String content = editContent.getText().toString();
 
-            // 選択した写真をバイトデータとして読み込む
-            byte[] imageData = null;
-
-            if (selectedImageUri != null) {
-                try (InputStream inputStream =
-                             getContentResolver().openInputStream(selectedImageUri);
-                     ByteArrayOutputStream outputStream =
-                             new ByteArrayOutputStream()) {
-
-                    if (inputStream != null) {
-                        byte[] buffer = new byte[4096];
-                        int length;
-
-                        while ((length = inputStream.read(buffer)) != -1) {
-                            outputStream.write(buffer, 0, length);
-                        }
-
-                        imageData = outputStream.toByteArray();
-                    }
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-
-                    Toast.makeText(
-                            this,
-                            "写真の読み込みに失敗しました",
-                            Toast.LENGTH_SHORT
-                    ).show();
-
-                    return;
-                }
-            }
-
             // 保存するページ情報を作成
             Intent resultIntent = new Intent();
 
@@ -147,14 +141,13 @@ public class PageEditorActivity extends AppCompatActivity {
             resultIntent.putExtra("page_content", content);
             resultIntent.putExtra("page_layout_type", layoutType);
 
+            // 写真のURIを保存
             resultIntent.putExtra(
                     "page_image",
                     selectedImageUri != null
                             ? selectedImageUri.toString()
-                            : ""
+                            : originalImagePath
             );
-
-            resultIntent.putExtra("page_image_data", imageData);
 
             setResult(RESULT_OK, resultIntent);
             finish();

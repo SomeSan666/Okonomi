@@ -44,6 +44,9 @@ public class BinderActivity extends AppCompatActivity {
     private BinderRepository repository;
     private String binderId;
 
+    // 編集中のページID
+    private String editingPageId = null;
+
     private ImageView imgPage;
 
     @Override
@@ -79,6 +82,55 @@ public class BinderActivity extends AppCompatActivity {
                 if (item.getTitle().equals("編集")) {
 
                     // 編集処理は次に実装するよ
+
+                    // 現在表示しているページを取得
+                    PageData page = pages.get(currentPageIndex);
+
+                    // 編集対象のページIDを保存
+                    editingPageId = page.id;
+
+                    // ページの種類を取得するため、Roomからページ情報を取得
+                    repository.getPagesByBinderId(binderId, loadedPages -> {
+
+                        for (PageEntity entity : loadedPages) {
+
+                            if (entity.id.equals(editingPageId)) {
+
+                                runOnUiThread(() -> {
+
+                                    Intent intent;
+
+                                    if (entity.layoutType == 2) {
+                                        // 写真アルバムの場合
+                                        intent = new Intent(
+                                                BinderActivity.this,
+                                                PhotoAlbumEditorActivity.class
+                                        );
+                                    } else {
+                                        // 文字ページ・文字＋写真ページの場合
+                                        intent = new Intent(
+                                                BinderActivity.this,
+                                                PageEditorActivity.class
+                                        );
+
+                                        intent.putExtra("page_layout_type", entity.layoutType);
+                                    }
+
+                                    // 現在のページ情報を編集画面へ渡す
+                                    intent.putExtra("edit_mode", true);
+                                    intent.putExtra("page_id", entity.id);
+                                    intent.putExtra("page_title", entity.title);
+                                    intent.putExtra("page_content", entity.content);
+                                    intent.putExtra("page_image", entity.imagePaths);
+
+                                    pageLauncher.launch(intent);
+                                });
+
+                                break;
+                            }
+                        }
+                    });
+
 
                 } else if (item.getTitle().equals("ページ削除")) {
 

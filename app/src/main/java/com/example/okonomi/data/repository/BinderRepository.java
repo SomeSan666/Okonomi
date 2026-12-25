@@ -177,6 +177,19 @@ public class BinderRepository {
         });
     }
 
+    // ページの内容を更新する
+    public void updatePage(PageEntity page, Runnable onComplete) {
+
+        executor.execute(() -> {
+
+            // Roomのページ情報を更新
+            database.pageDao().update(page);
+
+            // 更新完了
+            onComplete.run();
+        });
+    }
+
     // ページIDを指定して削除する
     public void deletePageById(String pageId, Runnable onComplete) {
 
